@@ -65,6 +65,13 @@ body.host .photo{max-height:52vh}
 .lb{list-style:none;margin:0;padding:0}
 .lb li{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:12px;margin:4px 0;background:#f4efff;font-weight:700}
 .lb li.me{background:#ffe08a}
+.picks{margin-top:10px;text-align:left}
+.pk{display:flex;gap:10px;align-items:flex-start;padding:7px 10px;border-radius:12px;margin:4px 0;background:#f4efff;font-size:15px}
+.pk.ok{background:#d8f5e3}
+.pk .pko{font-weight:800;min-width:6.5em;flex:none}
+.pk .pko small{display:block;font-weight:600;color:#777;font-size:12px}
+.pk .pkn{flex:1;font-weight:600;line-height:1.5}
+.discuss{background:#fff3c4;border:2px dashed #e0a800;border-radius:14px;padding:12px;margin-top:12px;text-align:center;font-weight:800;font-size:20px}
 .lb .rk{width:28px;text-align:center;color:#532fb5}
 .lb .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lb .pl{color:#17b26a;font-size:14px}
@@ -2445,7 +2452,7 @@ const WIT_QUESTIONS = [
 ];
 
 const QUESTION_MS = 15000;   // 每題秒數
-const REVEAL_MS   = 4000;    // 揭曉畫面停留
+const REVEAL_MS   = 7000;    // 揭曉畫面停留
 const DIVIDER_MS  = 4000;    // 「第二部分」過場停留
 const BASE_PTS = 600, SPEED_PTS = 400;
 
@@ -2521,6 +2528,11 @@ function podiumHTML(players){
   const cell=(i,cls,medal)=> l[i]?'<div class="'+cls+'"><span>'+medal+'</span>'+esc(l[i].name)+'<small>'+l[i].score+' 分</small></div>':'<div class="'+cls+'" style="visibility:hidden"></div>';
   return '<div class="podium">'+cell(1,"p2","🥈")+cell(0,"p1","🥇")+cell(2,"p3","🥉")+'</div>';
 }
+function picksHTML(q,r){
+  if(!r.by) return "";
+  return '<div class="picks">'+q.opts.map((o,i)=>'<div class="pk'+(i===r.c?" ok":"")+'"><span class="pko">'+(i===r.c?"✅ ":"")+esc(o)+'<small>'+r.by[i].length+' 人</small></span><span class="pkn">'+(r.by[i].length?esc(r.by[i].join("、")):"—")+'</span></div>').join("")+
+    (r.none&&r.none.length?'<div class="pk"><span class="pko">⏰ 沒作答</span><span class="pkn">'+esc(r.none.join("、"))+'</span></div>':'')+'</div>';
+}
 function partLabel(qi){ return qi<N_PHOTO ? "第一部分・猜猜我是誰" : "第二部分・機智問答"; }
 function qHeadHTML(S){
   return '<div class="top"><span>'+partLabel(S.qi)+'</span><span>第 '+(S.qi+1)+' / '+S.total+' 題</span></div>';
@@ -2564,7 +2576,7 @@ const Host = {
     const H=this.H, q = H.qs && H.qi>=0 ? H.qs[H.qi] : null;
     const S = {room:H.room, phase:H.phase, paused:H.paused, qi:H.qi, total:H.qs?H.qs.length:(N_PHOTO+WIT_QUESTIONS.length), dur:QUESTION_MS, left:Math.max(0,QUESTION_MS-H.el), seq:++H.seq,
       players:Object.entries(H.players).map(([id,p])=>({id,name:p.name,score:p.score,on:this.online(p)})), ans:Object.keys(H.answers)};
-    if(q && (H.phase==="question"||H.phase==="reveal")) S.q={t:q.t,text:q.text,hint:q.hint,img:q.img,opts:q.opts};
+    if(q && (H.phase==="question"||H.phase==="discuss"||H.phase==="reveal")) S.q={t:q.t,text:q.text,hint:q.hint,img:q.img,opts:q.opts};
     if(H.phase==="reveal") S.rev=H.rev;
     return S;
   },
@@ -2591,22 +2603,26 @@ const Host = {
   checkAll(){
     const H=this.H; if(H.phase!=="question") return false;
     const on = Object.entries(H.players).filter(([id,p])=>this.online(p));
-    if(on.length>0 && Object.keys(H.answers).length>0 && on.every(([id])=>H.answers[id])){ this.reveal(); return true; }
+    if(on.length>0 && Object.keys(H.answers).length>0 && on.every(([id])=>H.answers[id])){ this.endQuestion(); return true; }
     return false;
   },
   startGame(){ const H=this.H; H.qs=buildQuestions(); Object.values(H.players).forEach(p=>p.score=0); this.goQuestion(0); },
   goQuestion(i){ const H=this.H; H.phase="question"; H.qi=i; H.el=0; H.answers={}; H.rev=null; H.paused=false; this.pub(); this.render(); },
+  endQuestion(){ const H=this.H; if(H.qi<N_PHOTO){ H.phase="discuss"; H.el=0; this.pub(); this.render(); } else this.reveal(); },
   reveal(){
     const H=this.H, q=H.qs[H.qi], gain={}, right=[]; let fast=null;
     Object.entries(H.answers).forEach(([pid,a])=>{ const p=H.players[pid]; if(!p) return;
       if(a.c===q.c){ const pts = BASE_PTS + Math.round(SPEED_PTS*(1-a.ms/QUESTION_MS)); gain[pid]=pts; p.score+=pts; right.push(p.name);
         if(!fast||a.ms<fast.ms) fast={name:p.name,ms:a.ms}; } });
     const picks={}; Object.entries(H.answers).forEach(([pid,a])=>picks[pid]=a.c);
-    H.rev={c:q.c,expl:q.expl,right,fast,gain,picks}; H.phase="reveal"; H.el=0; this.pub(); this.render();
+    const by=q.opts.map(()=>[]), none=[];
+    Object.entries(H.players).forEach(([pid,p])=>{ const a=H.answers[pid]; if(a) by[a.c].push(p.name); else none.push(p.name); });
+    H.rev={c:q.c,expl:q.expl,right,fast,gain,picks,by,none}; H.phase="reveal"; H.el=0; this.pub(); this.render();
   },
   next(){
     const H=this.H;
-    if(H.phase==="question"){ this.reveal(); return; }
+    if(H.phase==="question"){ this.endQuestion(); return; }
+    if(H.phase==="discuss"){ this.reveal(); return; }
     if(H.phase==="reveal"){
       if(H.qi+1>=H.qs.length){ H.phase="final"; H.el=0; this.pub(); this.render(); }
       else if(H.qi+1===N_PHOTO){ H.phase="divider"; H.el=0; this.pub(); this.render(); }
@@ -2619,8 +2635,9 @@ const Host = {
     if(H.paused) return;
     if(H.phase==="question"){
       H.el+=dt; this.updateClock();
-      if(H.el>=QUESTION_MS+GRACE_MS) this.reveal(); else if(!this.checkAll() && Math.floor(H.el/1000)!==Math.floor((H.el-dt)/1000)){ this.pub(); this.updateCount(); }
-    } else if(H.phase==="reveal"){ H.el+=dt; if(H.el>=REVEAL_MS) this.next(); }
+      if(H.el>=QUESTION_MS+GRACE_MS) this.endQuestion(); else if(!this.checkAll() && Math.floor(H.el/1000)!==Math.floor((H.el-dt)/1000)){ this.pub(); this.updateCount(); }
+    } else if(H.phase==="reveal"){ H.el+=dt; if(H.qi>=N_PHOTO && H.el>=REVEAL_MS) this.next(); }
+    else if(H.phase==="discuss"){ H.el+=dt; if(H.el>=4000){ H.el=0; this.pub(); } }
     else if(H.phase==="divider"){ H.el+=dt; if(H.el>=DIVIDER_MS) this.next(); }
     else if(H.phase==="lobby"||H.phase==="final"){ H.el+=dt; if(H.el>=4000){ H.el=0; this.pub(); if(H.phase==="lobby") this.renderPlayers(); } }
   },
@@ -2649,20 +2666,24 @@ const Host = {
         '<div class="muted" style="word-break:break-all">'+esc(url)+'</div></div>'+
         '<div><div class="card"><h2>已加入 <span id="pcount">'+Object.keys(H.players).length+'</span> 人</h2><div class="chips" id="plist">'+this.playersHTML()+'</div>'+
         '<button class="btn green" id="go">開始遊戲</button><a class="btn ghost" id="testlink" target="_blank" rel="noopener" href="'+esc(url+"&test=1")+'">測試模式：另開一個玩家視窗</a>'+
-        '<div class="muted">共 '+S.total+' 題：前 '+N_PHOTO+' 題猜照片、後 '+WIT_QUESTIONS.length+' 題機智問答。每題 '+(QUESTION_MS/1000)+' 秒，全員答完會自動揭曉並跳下一題。遊戲進行中請讓這個畫面保持開啟。</div></div>'+
+        '<div class="muted">共 '+S.total+' 題：前 '+N_PHOTO+' 題猜照片、後 '+WIT_QUESTIONS.length+' 題機智問答。每題 '+(QUESTION_MS/1000)+' 秒。猜照片：全員答完先停下來討論，主持人按「公佈答案」再按「下一題」；機智問答：全員答完自動揭曉並跳下一題。遊戲進行中請讓這個畫面保持開啟。</div></div>'+
         '<div class="card">'+this.answersHTML()+'</div><button class="btn small ghost" id="endroom">關閉這個房間</button></div></div>';
     } else if(H.phase==="question"){
       const q=H.qs[H.qi];
       h+='<div class="card">'+qHeadHTML(S)+'<div class="row" style="flex-wrap:nowrap"><div class="bar" style="flex:1"><i id="barfill"></i></div><div class="secs" id="secs">15</div></div>'+qBodyHTML(q)+
         '<div class="'+optsClass(q)+'">'+q.opts.map((o,i)=>'<div class="opt o'+i+'" style="display:flex;align-items:center;justify-content:center">'+esc(o)+'</div>').join("")+'</div>'+
         '<div class="center" style="margin-top:10px;font-weight:800" id="cnt"></div></div>'+this.ctrlHTML("立即揭曉答案");
+    } else if(H.phase==="discuss"){
+      const q=H.qs[H.qi];
+      h+='<div class="card">'+qHeadHTML(S)+qBodyHTML(q)+'<div class="'+optsClass(q)+'">'+q.opts.map((o,i)=>'<div class="opt o'+i+'" style="display:flex;align-items:center;justify-content:center">'+esc(o)+'</div>').join("")+'</div>'+
+        '<div class="discuss">🗣 作答結束！大家討論一下，這到底是誰？<div class="muted" style="font-weight:600;font-size:15px">已作答 '+Object.keys(H.answers).length+' 人・主持人按下面的按鈕才會公佈答案</div></div></div>'+this.ctrlHTML("公佈答案");
     } else if(H.phase==="reveal"){
       const q=H.qs[H.qi], r=H.rev;
       h+='<div class="grid2"><div class="card">'+qHeadHTML(S)+qBodyHTML(q)+'<div class="'+optsClass(q)+'">'+q.opts.map((o,i)=>'<div class="opt o'+i+(i===r.c?" right":" dim")+'" style="display:flex;align-items:center;justify-content:center">'+esc(o)+'</div>').join("")+'</div>'+
         (r.expl?'<div class="expl">'+esc(r.expl)+'</div>':'')+
         '<div class="center" style="margin-top:8px"><b>答對 '+r.right.length+' 人</b>'+(r.right.length?'：'+esc(r.right.join("、")):'')+'</div>'+
-        (r.fast?'<div class="center">⚡ 最快：<b>'+esc(r.fast.name)+'</b>（'+(r.fast.ms/1000).toFixed(2)+' 秒）</div>':'<div class="center">這題沒有人答對 😆</div>')+'</div>'+
-        '<div class="card"><h2>🏆 排行榜</h2>'+lbHTML(S.players,null,r.gain)+'</div></div>'+this.ctrlHTML(H.qi+1>=H.qs.length?"看最終排名":"立即跳下一題");
+        (r.fast?'<div class="center">⚡ 最快：<b>'+esc(r.fast.name)+'</b>（'+(r.fast.ms/1000).toFixed(2)+' 秒）</div>':'<div class="center">這題沒有人答對 😆</div>')+'<h3 style="margin:12px 0 0">大家選的答案</h3>'+picksHTML(q,r)+'</div>'+
+        '<div class="card"><h2>🏆 排行榜</h2>'+lbHTML(S.players,null,r.gain)+'</div></div>'+this.ctrlHTML(H.qi+1>=H.qs.length?"看最終排名":(H.qi<N_PHOTO?"下一題":"立即跳下一題"));
     } else if(H.phase==="divider"){
       h+='<div class="card divider"><div style="font-size:60px">🧠</div><b>第二部分：機智問答</b><p>跟旅遊完全無關，動動腦、比手速！</p></div>'+this.ctrlHTML("立即跳下一題");
     } else if(H.phase==="final"){
@@ -2772,12 +2793,17 @@ const Player = {
       h+='<div class="card">'+qHeadHTML(S)+'<div class="row" style="flex-wrap:nowrap"><div class="bar" style="flex:1"><i id="barfill"></i></div><div class="secs" id="secs"></div></div>'+qBodyHTML(q)+
         '<div class="'+optsClass(q)+'">'+q.opts.map((o,i)=>'<button class="opt o'+i+(lock&&pk!==i?" dim":"")+(pk===i?" mine":"")+'" data-o="'+i+'"'+(lock?" disabled":"")+'>'+esc(o)+'</button>').join("")+'</div>'+
         '<div class="center" style="margin-top:10px;font-weight:800">'+(pk!=null?'✅ 已送出！等其他人作答… ':(this._timeup?'⏰ 時間到！':''))+'<span id="pcnt" class="muted"></span></div></div>';
+    } else if(S.phase==="discuss"){
+      const q=S.q, pk=(this.q.qi===S.qi)?this.q.picked:null;
+      h+='<div class="card">'+qHeadHTML(S)+qBodyHTML(q)+'<div class="'+optsClass(q)+'">'+q.opts.map((o,i)=>'<div class="opt o'+i+(pk!=null&&pk>=0&&pk!==i?" dim":"")+(pk===i?" mine":"")+'" style="display:flex;align-items:center;justify-content:center">'+esc(o)+'</div>').join("")+'</div>'+
+        '<div class="discuss">🗣 作答結束！<br>討論一下這是誰～<div class="muted" style="font-weight:600;font-size:15px">等主持人公佈答案</div></div></div>';
     } else if(S.phase==="reveal"){
       const q=S.q, r=S.rev, my=r.picks?r.picks[this.me.pid]:undefined, g=r.gain[this.me.pid]||0, meP=S.players.find(p=>p.id===this.me.pid);
       h+='<div class="card">'+qHeadHTML(S)+'<div class="big">'+(my===undefined?'⏰ 沒作答':(my===r.c?'🎉 答對了！':'😆 答錯了'))+'</div><div class="gain" style="color:'+(g?'#17b26a':'#999')+'">+'+g+' 分</div>'+
         '<div class="'+optsClass(q)+'">'+q.opts.map((o,i)=>'<div class="opt o'+i+(i===r.c?" right":" dim")+(my===i?" mine":"")+'" style="display:flex;align-items:center;justify-content:center">'+esc(o)+'</div>').join("")+'</div>'+
         (r.expl?'<div class="expl">'+esc(r.expl)+'</div>':'')+
         '<div class="center">答對 '+r.right.length+' 人'+(r.fast?'　⚡ 最快：<b>'+esc(r.fast.name)+'</b> '+(r.fast.ms/1000).toFixed(2)+' 秒':'')+'</div></div>'+
+        '<div class="card"><h2>大家選的答案</h2>'+picksHTML(q,r)+'</div>'+
         '<div class="card"><h2>🏆 排行榜'+(meP?'（你 '+meP.score+' 分）':'')+'</h2>'+lbHTML(S.players,this.me.pid,r.gain,5)+'</div>';
     } else if(S.phase==="divider"){
       h+='<div class="card divider"><div style="font-size:60px">🧠</div><b>第二部分：機智問答</b><p>跟旅遊完全無關，動動腦、比手速！</p></div>';
