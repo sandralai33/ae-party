@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>部門聚餐搶答</title>
+<title>Michelle Team 快問快答</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
@@ -2425,30 +2425,36 @@ var qrcode = function() {
    ★★★ 可以直接改的設定區 ★★★
    ====================================================================== */
 
-// 14 位同事名單
-const NAMES = ["Sonia","Jin","Anna","Sandra","Lance","Elton","Cindy","Linda","Sunny","Rita","Michelle","Elin","Raven","Sara"];
+// 名單：Michelle team 17 位 + Michelle、Hans（有照片）
+const NAMES = ["Anna", "Cindy", "Elin", "Elton", "Eva", "Grace", "Jin", "Lance", "Linda", "Maki", "Raven", "Rita", "Sandra", "Sandy", "Sara", "Sonia", "Sunny", "Michelle", "Hans"];
 
-// 第一部分照片（photos/p01.jpg … p10.jpg）
-const PHOTOS = ["p01.jpg","p02.jpg","p03.jpg","p04.jpg","p05.jpg","p06.jpg","p07.jpg","p08.jpg","p09.jpg","p10.jpg"];
+// 第一部分照片（p01.jpg … p10.jpg）
+const PHOTOS = ["p01.jpg", "p02.jpg", "p03.jpg", "p04.jpg", "p05.jpg", "p06.jpg", "p07.jpg", "p08.jpg", "p09.jpg", "p10.jpg", "p11.jpg", "p12.jpg", "p13.jpg", "p14.jpg", "p15.jpg", "p16.jpg"];
 
 // ★ 正式答案：每張照片是誰（填 NAMES 裡的名字；null = 尚未設定，會用測試答案）
 //   也可以在主持人畫面「設定正式答案」選好後，按「匯出設定碼」，再把內容貼回這裡。
-const PHOTO_ANSWERS = [null,null,null,null,null,null,null,null,null,null];
+const PHOTO_ANSWERS = ["Sunny", "Hans", "Raven", "Eva", "Lance", "Anna", "Michelle", "Sonia", "Cindy", "Jin", "Sandy", "Rita", "Elton", "Linda", "Sara", "Sandra"];
 // ★ 每張照片的提示（照片裡有好幾個小朋友時用，例如「左邊穿西裝的」；不需要就留空字串）
-const PHOTO_HINTS   = ["","","","","","","","","",""];
+const PHOTO_HINTS   = ["", "", "", "", "", "", "", "沒有打馬賽克的那位", "", "雙胞胎的其中一位", "", "", "中間舉手的那位", "", "", ""];
 
 // ★ 第二部分題庫：a = 正確答案在 opts 裡的位置（0 開始）；expl = 揭曉時顯示的一句說明
 const WIT_QUESTIONS = [
-  {q:"哪一種花最沒有力氣？", opts:["玫瑰花","茉莉花","太陽花","櫻花"], a:1, expl:"茉莉花 ＝「沒力」花"},
-  {q:"哪一種動物最容易被貼在牆上？", opts:["企鵝","樹懶","海豹","變色龍"], a:2, expl:"海豹 ＝「海報」"},
-  {q:"什麼「布」剪不斷？", opts:["抹布","牛仔布","帆布","瀑布"], a:3, expl:"瀑布是水，剪刀剪不斷"},
-  {q:"大象的左邊耳朵像什麼？", opts:["右邊耳朵","大扇子","荷葉","降落傘"], a:0, expl:"左耳當然最像右耳"},
-  {q:"什麼「瓜」不能吃？", opts:["苦瓜","傻瓜","冬瓜","木瓜"], a:1, expl:"傻瓜是人，不能吃"},
-  {q:"醫生說：「你以後不能再吃鴨肉了！」請問病人得了什麼病？", opts:["痛風","腸胃炎","高血壓","失眠"], a:2, expl:"高血「鴨」＝ 高血壓"},
-  {q:"小白加小白，等於什麼？", opts:["小灰","小白兔","大白","白雪公主"], a:1, expl:"小白 + 小白 ＝ 小白 two（兔）"},
-  {q:"什麼「魚」不能吃？", opts:["鱸魚","鮭魚","秋刀魚","木魚"], a:3, expl:"木魚是用來敲的"},
-  {q:"什麼東西越洗越髒？", opts:["水","毛巾","碗盤","襪子"], a:0, expl:"洗東西的水，越洗越髒"},
-  {q:"一年之中，哪一個月有 28 天？", opts:["只有 2 月","只有閏年的 2 月","沒有任何一個月","每個月都有"], a:3, expl:"每個月都至少有 28 天"}
+  {q:"下列哪一位是 William team？", opts:["Carol", "Fiona", "Maki", "Hans"], a:0, expl:"Carol 是 William team"},
+  {q:"Cass team 的 T/L 是誰？", opts:["Ray Yeh", "Jeff Kuo", "Rita Lin", "Mark"], a:0, expl:"Cass team T/L：Ray Yeh"},
+  {q:"三組裡人數最多的是哪一組？", opts:["William team", "Cass team", "Michelle team", "三組一樣多"], a:2, expl:"Michelle team 17 人最多（William 13、Cass 15）"},
+  {q:"下列哪一位「不是」Michelle team？", opts:["Elton", "Maki", "Kenny", "Grace"], a:2, expl:"Kenny 是 William team"},
+  {q:"William team 的 T/L 是誰？", opts:["Jeff Kuo", "Ray Yeh", "Luke", "Kenny"], a:0, expl:"William team T/L：Jeff Kuo"},
+  {q:"中文名字「以勻」是誰？", opts:["Eva", "Cindy", "Sandra", "Sonia"], a:0, expl:"以勻 ＝ Eva（以欣是 Cindy、以捷是 Sandra）"},
+  {q:"中文名字「佩芹」是誰？", opts:["Sunny", "Grace", "Sandy", "Sara"], a:0, expl:"佩芹 ＝ Sunny（佩茹是 Grace、佩瑜是 Sandy）"},
+  {q:"中文名字「依珊」是誰？", opts:["Linda", "Sonia", "Sara", "Anna"], a:0, expl:"依珊 ＝ Linda（依依是 Sonia）"},
+  {q:"中文名字「琯蓓」是誰？", opts:["Anna", "Maki", "Raven", "Elin"], a:0, expl:"琯蓓 ＝ Anna"},
+  {q:"中文名字「慈慧」是誰？", opts:["Raven", "Rita", "Jin", "Grace"], a:0, expl:"慈慧 ＝ Raven"},
+  {q:"中文名字「羽琪」是誰？", opts:["Maki", "Elin", "Sunny", "Cindy"], a:0, expl:"羽琪 ＝ Maki"},
+  {q:"下列哪一位是水瓶座？", opts:["Sandra", "Linda", "Anna", "Sonia"], a:0, expl:"Sandra 2/8 水瓶座"},
+  {q:"下列哪一位是獅子座？", opts:["Sandy", "Sunny", "Jin", "Maki"], a:0, expl:"Sandy 8/15 獅子座"},
+  {q:"我們 team 最多人的星座是？", opts:["天蠍座", "射手座", "雙子座", "水瓶座"], a:0, expl:"天蠍座 4 人：Elin、Elton、Lance、Raven"},
+  {q:"我們 team 有幾個人 11 月生日？", opts:["3 人", "4 人", "5 人", "6 人"], a:2, expl:"5 人：Raven、Lance、Elin、Elton、Grace"},
+  {q:"哪兩位同一天生日？", opts:["Elin ＆ Elton", "Grace ＆ Eva", "Rita ＆ Sandra", "Sonia ＆ Linda"], a:0, expl:"Elin 和 Elton 都是 11/19"}
 ];
 
 const QUESTION_MS = 15000;   // 每題秒數
@@ -2485,12 +2491,12 @@ const topic = (room,t) => "aeparty/"+NS+"/"+room+"/"+t;
 
 /* ---------- photo answers (host) ---------- */
 function loadAnswers(){
-  const s = LS.get("aeparty_answers") || {};
+  const s = LS.get("aeparty_answers3") || {};
   const a = PHOTOS.map((_,i)=> (s.a&&NAMES.includes(s.a[i])) ? s.a[i] : (NAMES.includes(PHOTO_ANSWERS[i])?PHOTO_ANSWERS[i]:null));
   const h = PHOTOS.map((_,i)=> (s.h&&typeof s.h[i]==="string") ? s.h[i] : (PHOTO_HINTS[i]||""));
   return {a,h};
 }
-function saveAnswers(m){ LS.set("aeparty_answers",m); }
+function saveAnswers(m){ LS.set("aeparty_answers3",m); }
 const b64e = s => btoa(unescape(encodeURIComponent(s)));
 const b64d = s => decodeURIComponent(escape(atob(s)));
 function exportCode(m){ return "AEP1:"+b64e(JSON.stringify({a:m.a,h:m.h})); }
@@ -2533,7 +2539,7 @@ function picksHTML(q,r){
   return '<div class="picks">'+q.opts.map((o,i)=>'<div class="pk'+(i===r.c?" ok":"")+'"><span class="pko">'+(i===r.c?"✅ ":"")+esc(o)+'<small>'+r.by[i].length+' 人</small></span><span class="pkn">'+(r.by[i].length?esc(r.by[i].join("、")):"—")+'</span></div>').join("")+
     (r.none&&r.none.length?'<div class="pk"><span class="pko">⏰ 沒作答</span><span class="pkn">'+esc(r.none.join("、"))+'</span></div>':'')+'</div>';
 }
-function partLabel(qi){ return qi<N_PHOTO ? "第一部分・猜猜我是誰" : "第二部分・機智問答"; }
+function partLabel(qi){ return qi<N_PHOTO ? "第一部分・猜猜我是誰" : "第二部分・Team 大考驗"; }
 function qHeadHTML(S){
   return '<div class="top"><span>'+partLabel(S.qi)+'</span><span>第 '+(S.qi+1)+' / '+S.total+' 題</span></div>';
 }
@@ -2549,7 +2555,7 @@ const Host = {
   H:null, c:null, lastTick:0, timer:null, wake:null,
   start(resume){
     document.body.classList.add("host");
-    const saved = LS.get("aeparty_host");
+    const saved = LS.get("aeparty_host3");
     if(resume && saved && saved.room){ this.H = saved; Object.values(this.H.players).forEach(p=>p.last=Date.now()); }
     else this.H = {room:String(Math.floor(1000+Math.random()*9000)), b:0, phase:"lobby", qi:-1, paused:false, el:0, players:{}, answers:{}, qs:null, rev:null, seq:0};
     history.replaceState(null,"","?host=1"+(qs.get("broker")?"&broker="+encodeURIComponent(qs.get("broker")):""));
@@ -2570,7 +2576,7 @@ const Host = {
     c.on("message",(t,buf)=>{ let m; try{m=JSON.parse(buf.toString());}catch(e){return;} if(!m||typeof m.pid!=="string"||m.pid.length>24) return;
       if(t.endsWith("/hb")) this.onHb(m); else if(t.endsWith("/ans")) this.onAns(m); else if(t.endsWith("/leave")) this.onLeave(m); });
   },
-  save(){ LS.set("aeparty_host",this.H); },
+  save(){ LS.set("aeparty_host3",this.H); },
   online(p){ return Date.now()-p.last < ONLINE_MS; },
   view(){
     const H=this.H, q = H.qs && H.qi>=0 ? H.qs[H.qi] : null;
@@ -2662,11 +2668,11 @@ const Host = {
     const H=this.H, S=this.view(); H.seq--; let h="";
     if(H.phase==="lobby"){
       const url=this.joinURL(), qr=qrcode(0,"M"); qr.addData(url); qr.make();
-      h+='<h1>🎉 部門聚餐搶答</h1><p class="sub">主持人畫面</p><div class="grid2"><div class="card center"><h2>掃 QR code 加入</h2><div class="qr">'+qr.createSvgTag({scalable:true,margin:1})+'</div><div class="muted">或打開同一個網址輸入房號</div><div class="code">'+esc(H.room)+'</div>'+
+      h+='<h1>🎉 Michelle Team 快問快答</h1><p class="sub">主持人畫面</p><div class="grid2"><div class="card center"><h2>掃 QR code 加入</h2><div class="qr">'+qr.createSvgTag({scalable:true,margin:1})+'</div><div class="muted">或打開同一個網址輸入房號</div><div class="code">'+esc(H.room)+'</div>'+
         '<div class="muted" style="word-break:break-all">'+esc(url)+'</div></div>'+
         '<div><div class="card"><h2>已加入 <span id="pcount">'+Object.keys(H.players).length+'</span> 人</h2><div class="chips" id="plist">'+this.playersHTML()+'</div>'+
         '<button class="btn green" id="go">開始遊戲</button><a class="btn ghost" id="testlink" target="_blank" rel="noopener" href="'+esc(url+"&test=1")+'">測試模式：另開一個玩家視窗</a>'+
-        '<div class="muted">共 '+S.total+' 題：前 '+N_PHOTO+' 題猜照片、後 '+WIT_QUESTIONS.length+' 題機智問答。每題 '+(QUESTION_MS/1000)+' 秒。猜照片：全員答完先停下來討論，主持人按「公佈答案」再按「下一題」；機智問答：全員答完自動揭曉並跳下一題。遊戲進行中請讓這個畫面保持開啟。</div></div>'+
+        '<div class="muted">共 '+S.total+' 題：前 '+N_PHOTO+' 題猜照片、後 '+WIT_QUESTIONS.length+' 題 Team 大考驗。每題 '+(QUESTION_MS/1000)+' 秒。猜照片：全員答完先停下來討論，主持人按「公佈答案」再按「下一題」；Team 題：全員答完自動揭曉並跳下一題。遊戲進行中請讓這個畫面保持開啟。</div></div>'+
         '<div class="card">'+this.answersHTML()+'</div><button class="btn small ghost" id="endroom">關閉這個房間</button></div></div>';
     } else if(H.phase==="question"){
       const q=H.qs[H.qi];
@@ -2685,7 +2691,7 @@ const Host = {
         (r.fast?'<div class="center">⚡ 最快：<b>'+esc(r.fast.name)+'</b>（'+(r.fast.ms/1000).toFixed(2)+' 秒）</div>':'<div class="center">這題沒有人答對 😆</div>')+'<h3 style="margin:12px 0 0">大家選的答案</h3>'+picksHTML(q,r)+'</div>'+
         '<div class="card"><h2>🏆 排行榜</h2>'+lbHTML(S.players,null,r.gain)+'</div></div>'+this.ctrlHTML(H.qi+1>=H.qs.length?"看最終排名":(H.qi<N_PHOTO?"下一題":"立即跳下一題"));
     } else if(H.phase==="divider"){
-      h+='<div class="card divider"><div style="font-size:60px">🧠</div><b>第二部分：機智問答</b><p>跟旅遊完全無關，動動腦、比手速！</p></div>'+this.ctrlHTML("立即跳下一題");
+      h+='<div class="card divider"><div style="font-size:60px">👥</div><b>第二部分：Team 大考驗</b><p>你有多了解同事？組別、中文名、生日星座，比手速！</p></div>'+this.ctrlHTML("立即跳下一題");
     } else if(H.phase==="final"){
       h+='<h1>🏆 最終排名</h1><div class="card">'+podiumHTML(S.players)+lbHTML(S.players)+'</div><button class="btn" id="again">再玩一次（回到等候畫面）</button><button class="btn small ghost" id="endroom">關閉這個房間</button>';
     }
@@ -2700,7 +2706,7 @@ const Host = {
     on("go",()=>{ if(!Object.keys(H.players).length && !confirm("還沒有人加入，確定要開始嗎？")) return; this.startGame(); });
     on("next",()=>this.next()); on("pause",()=>this.togglePause());
     on("again",()=>{ H.phase="lobby"; H.qi=-1; H.qs=null; H.rev=null; H.answers={}; Object.values(H.players).forEach(p=>p.score=0); this.pub(); this.render(); });
-    on("endroom",()=>{ if(!confirm("確定要關閉房間嗎？所有分數會清除。")) return; if(this.c&&this.c.connected) this.c.publish(topic(H.room,"state"),"",{qos:1,retain:true}); LS.del("aeparty_host"); clearInterval(this.timer); setTimeout(()=>{ location.href=location.pathname; },400); });
+    on("endroom",()=>{ if(!confirm("確定要關閉房間嗎？所有分數會清除。")) return; if(this.c&&this.c.connected) this.c.publish(topic(H.room,"state"),"",{qos:1,retain:true}); LS.del("aeparty_host3"); clearInterval(this.timer); setTimeout(()=>{ location.href=location.pathname; },400); });
     document.querySelectorAll("[data-kick]").forEach(b=>b.onclick=()=>{ this.c.publish(topic(H.room,"to/"+b.dataset.kick),JSON.stringify({type:"kick"}),{qos:1}); delete H.players[b.dataset.kick]; this.pub(); this.renderPlayers(); this.bind(); });
     const d=document.getElementById("ansd"); if(d) d.ontoggle=()=>{ this._ansOpen=d.open; };
     document.querySelectorAll("[data-ans]").forEach(s=>s.onchange=()=>{ const m=loadAnswers(); m.a[+s.dataset.ans]=s.value||null; saveAnswers(m); this._ansOpen=true; this.render(); });
@@ -2782,7 +2788,7 @@ const Player = {
     const oi=document.getElementById("other"), keep=oi?{v:oi.value,f:document.activeElement===oi}:null;
     if(!this.joined()){
       const taken=new Set(S.players.map(p=>p.name.toLowerCase()));
-      h+='<h1>🎉 部門聚餐搶答</h1><p class="sub">房號 '+esc(S.room)+'・請點自己的名字</p>';
+      h+='<h1>🎉 Michelle Team 快問快答</h1><p class="sub">房號 '+esc(S.room)+'・請點自己的名字</p>';
       if(this.pending) h+='<div class="card center"><h2>加入中…</h2><div>'+esc(this.pending)+'</div></div>';
       else { h+='<div class="card"><div class="names">'+NAMES.map(n=>'<button class="nameb'+(taken.has(n.toLowerCase())?" taken":"")+'" data-n="'+esc(n)+'">'+esc(n)+(taken.has(n.toLowerCase())?'<small>已有人選</small>':'')+'</button>').join("")+'</div></div>'+
         '<div class="card"><b>其他（名單上沒有我）</b><div class="row" style="margin-top:8px;flex-wrap:nowrap"><input type="text" id="other" maxlength="12" placeholder="輸入你的名字"><button class="btn small" id="otherb" style="white-space:nowrap">加入</button></div></div>'; }
@@ -2806,7 +2812,7 @@ const Player = {
         '<div class="card"><h2>大家選的答案</h2>'+picksHTML(q,r)+'</div>'+
         '<div class="card"><h2>🏆 排行榜'+(meP?'（你 '+meP.score+' 分）':'')+'</h2>'+lbHTML(S.players,this.me.pid,r.gain,5)+'</div>';
     } else if(S.phase==="divider"){
-      h+='<div class="card divider"><div style="font-size:60px">🧠</div><b>第二部分：機智問答</b><p>跟旅遊完全無關，動動腦、比手速！</p></div>';
+      h+='<div class="card divider"><div style="font-size:60px">👥</div><b>第二部分：Team 大考驗</b><p>你有多了解同事？組別、中文名、生日星座，比手速！</p></div>';
     } else if(S.phase==="final"){
       const l=S.players.slice().sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name)), rk=l.findIndex(p=>p.id===this.me.pid);
       h+='<h1>🏆 最終排名</h1><div class="card center"><div class="big">'+esc(this.me.name)+'：第 '+(rk+1)+' 名</div><div class="gain">'+(l[rk]?l[rk].score:0)+' 分</div></div><div class="card">'+podiumHTML(S.players)+lbHTML(S.players,this.me.pid)+'</div>';
@@ -2826,8 +2832,8 @@ const Player = {
    HOME
    ====================================================================== */
 function home(){
-  const saved=LS.get("aeparty_host");
-  $app.innerHTML='<h1>🎉 部門聚餐搶答</h1><p class="sub">掃 QR code、點名字、比手速！</p>'+
+  const saved=LS.get("aeparty_host3");
+  $app.innerHTML='<h1>🎉 Michelle Team 快問快答</h1><p class="sub">掃 QR code、點名字、比手速！</p>'+
     '<div class="card"><h2>我是玩家</h2><input type="tel" id="rc" inputmode="numeric" maxlength="4" placeholder="輸入 4 位數房號" style="text-align:center;font-size:26px;letter-spacing:6px"><button class="btn pink" id="jn">加入房間</button></div>'+
     '<div class="card"><h2>我是主持人</h2>'+(saved&&saved.room?'<button class="btn green" id="rs">繼續房間 '+esc(saved.room)+'</button>':'')+'<button class="btn" id="hs">我是主持人（建立房間）</button><div class="muted">主持人用電腦或平板開，畫面可以投到大螢幕。</div></div>';
   document.getElementById("jn").onclick=()=>{ const v=document.getElementById("rc").value.trim(); if(!/^\d{4}$/.test(v)){ toast("請輸入 4 位數房號"); return; } const u=new URL(location.href); u.searchParams.set("room",v); location.href=u.toString(); };
@@ -2837,7 +2843,7 @@ function home(){
 (function boot(){
   const room=qs.get("room");
   if(room && /^\d{4}$/.test(room)) Player.start(room);
-  else if(qs.get("host") && LS.get("aeparty_host")) Host.start(true);     // 主持人重新整理 → 自動回到原房間
+  else if(qs.get("host") && LS.get("aeparty_host3")) Host.start(true);     // 主持人重新整理 → 自動回到原房間
   else home();
 })();
 </script>
