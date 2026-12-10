@@ -2429,6 +2429,8 @@ var qrcode = function() {
 const NAMES = ["Anna", "Cindy", "Elin", "Elton", "Eva", "Grace", "Jin", "Lance", "Linda", "Maki", "Raven", "Rita", "Sandra", "Sandy", "Sara", "Sonia", "Sunny", "Michelle", "Hans"];
 
 // 第一部分照片（p01.jpg … p10.jpg）
+// 有照片、會出現在答案選項，但不在「點名字加入」名單裡的人
+const NOT_PLAYING = ["Hans"];
 const PHOTOS = ["p01.jpg", "p02.jpg", "p03.jpg", "p04.jpg", "p05.jpg", "p06.jpg", "p07.jpg", "p08.jpg", "p09.jpg", "p10.jpg", "p11.jpg", "p12.jpg", "p13.jpg", "p14.jpg", "p15.jpg", "p16.jpg"];
 
 // ★ 正式答案：每張照片是誰（填 NAMES 裡的名字；null = 尚未設定，會用測試答案）
@@ -2443,7 +2445,6 @@ const WIT_QUESTIONS = [
   {q:"Cass team 的 T/L 是誰？", opts:["Ray Yeh", "Jeff Kuo", "Rita Lin", "Mark"], a:0, expl:"Cass team T/L：Ray Yeh"},
   {q:"三組裡人數最多的是哪一組？", opts:["William team", "Cass team", "Michelle team", "三組一樣多"], a:2, expl:"Michelle team 17 人最多（William 13、Cass 15）"},
   {q:"下列哪一位「不是」Michelle team？", opts:["Elton", "Maki", "Kenny", "Grace"], a:2, expl:"Kenny 是 William team"},
-  {q:"William team 的 T/L 是誰？", opts:["Jeff Kuo", "Ray Yeh", "Luke", "Kenny"], a:0, expl:"William team T/L：Jeff Kuo"},
   {q:"中文名字「以勻」是誰？", opts:["Eva", "Cindy", "Sandra", "Sonia"], a:0, expl:"以勻 ＝ Eva（以欣是 Cindy、以捷是 Sandra）"},
   {q:"中文名字「佩芹」是誰？", opts:["Sunny", "Grace", "Sandy", "Sara"], a:0, expl:"佩芹 ＝ Sunny（佩茹是 Grace、佩瑜是 Sandy）"},
   {q:"中文名字「依珊」是誰？", opts:["Linda", "Sonia", "Sara", "Anna"], a:0, expl:"依珊 ＝ Linda（依依是 Sonia）"},
@@ -2790,7 +2791,7 @@ const Player = {
       const taken=new Set(S.players.map(p=>p.name.toLowerCase()));
       h+='<h1>🎉 Michelle Team 快問快答</h1><p class="sub">房號 '+esc(S.room)+'・請點自己的名字</p>';
       if(this.pending) h+='<div class="card center"><h2>加入中…</h2><div>'+esc(this.pending)+'</div></div>';
-      else { h+='<div class="card"><div class="names">'+NAMES.map(n=>'<button class="nameb'+(taken.has(n.toLowerCase())?" taken":"")+'" data-n="'+esc(n)+'">'+esc(n)+(taken.has(n.toLowerCase())?'<small>已有人選</small>':'')+'</button>').join("")+'</div></div>'+
+      else { h+='<div class="card"><div class="names">'+NAMES.filter(n=>!NOT_PLAYING.includes(n)).map(n=>'<button class="nameb'+(taken.has(n.toLowerCase())?" taken":"")+'" data-n="'+esc(n)+'">'+esc(n)+(taken.has(n.toLowerCase())?'<small>已有人選</small>':'')+'</button>').join("")+'</div></div>'+
         '<div class="card"><b>其他（名單上沒有我）</b><div class="row" style="margin-top:8px;flex-wrap:nowrap"><input type="text" id="other" maxlength="12" placeholder="輸入你的名字"><button class="btn small" id="otherb" style="white-space:nowrap">加入</button></div></div>'; }
     } else if(S.phase==="lobby"){
       h+='<h1>🎉 加入成功</h1><div class="card center"><div class="big">'+esc(this.me.name)+'</div><p>等主持人按「開始遊戲」…</p><div class="muted">不要關掉這個畫面喔</div></div><div class="card"><h2>已加入 '+S.players.length+' 人</h2><div class="chips">'+S.players.map(p=>'<span class="chip">'+esc(p.name)+'</span>').join("")+'</div><button class="btn small ghost" id="chg" style="margin-top:10px">選錯名字？重選</button></div>';
