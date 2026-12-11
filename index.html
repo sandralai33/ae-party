@@ -2431,11 +2431,11 @@ const NAMES = ["Anna", "Cindy", "Elin", "Elton", "Eva", "Grace", "Jin", "Lance",
 // 第一部分照片（p01.jpg … p10.jpg）
 // 有照片、會出現在答案選項，但不在「點名字加入」名單裡的人
 const NOT_PLAYING = ["Hans"];
-const PHOTOS = ["p01.jpg", "p02.jpg", "p03.jpg", "p04.jpg", "p05.jpg", "p06.jpg", "p07.jpg", "p08.jpg", "p09.jpg", "p10.jpg", "p11.jpg", "p12.jpg", "p13.jpg", "p14.jpg", "p15.jpg", "p16.jpg", "p17.jpg"];
+const PHOTOS = ["p05.jpg", "p02.jpg", "p01.jpg", "p03.jpg", "p04.jpg", "p06.jpg", "p07.jpg", "p08.jpg", "p09.jpg", "p10.jpg", "p11.jpg", "p12.jpg", "p13.jpg", "p14.jpg", "p15.jpg", "p16.jpg", "p17.jpg"];
 
 // ★ 正式答案：每張照片是誰（填 NAMES 裡的名字；null = 尚未設定，會用測試答案）
 //   也可以在主持人畫面「設定正式答案」選好後，按「匯出設定碼」，再把內容貼回這裡。
-const PHOTO_ANSWERS = ["Sunny", "Hans", "Raven", "Eva", "Lance", "Anna", "Michelle", "Sonia", "Cindy", "Jin", "Sandy", "Rita", "Elton", "Linda", "Sara", "Sandra", "Maki"];
+const PHOTO_ANSWERS = ["Lance", "Hans", "Sunny", "Raven", "Eva", "Anna", "Michelle", "Sonia", "Cindy", "Jin", "Sandy", "Rita", "Elton", "Linda", "Sara", "Sandra", "Maki"];
 // ★ 每張照片的提示（照片裡有好幾個小朋友時用，例如「左邊穿西裝的」；不需要就留空字串）
 const PHOTO_HINTS   = ["", "", "", "", "", "", "", "沒有打馬賽克的那位", "", "雙胞胎的其中一位", "", "", "中間舉手的那位", "", "", "", "白色箭頭指的那位"];
 
@@ -2493,12 +2493,12 @@ const topic = (room,t) => "aeparty/"+NS+"/"+room+"/"+t;
 
 /* ---------- photo answers (host) ---------- */
 function loadAnswers(){
-  const s = LS.get("aeparty_answers3") || {};
+  const s = LS.get("aeparty_answers4") || {};
   const a = PHOTOS.map((_,i)=> (s.a&&NAMES.includes(s.a[i])) ? s.a[i] : (NAMES.includes(PHOTO_ANSWERS[i])?PHOTO_ANSWERS[i]:null));
   const h = PHOTOS.map((_,i)=> (s.h&&typeof s.h[i]==="string") ? s.h[i] : (PHOTO_HINTS[i]||""));
   return {a,h};
 }
-function saveAnswers(m){ LS.set("aeparty_answers3",m); }
+function saveAnswers(m){ LS.set("aeparty_answers4",m); }
 const b64e = s => btoa(unescape(encodeURIComponent(s)));
 const b64d = s => decodeURIComponent(escape(atob(s)));
 function exportCode(m){ return "AEP1:"+b64e(JSON.stringify({a:m.a,h:m.h})); }
@@ -2557,7 +2557,7 @@ const Host = {
   H:null, c:null, lastTick:0, timer:null, wake:null,
   start(resume){
     document.body.classList.add("host");
-    const saved = LS.get("aeparty_host3");
+    const saved = LS.get("aeparty_host4");
     if(resume && saved && saved.room){ this.H = saved; Object.values(this.H.players).forEach(p=>p.last=Date.now()); }
     else this.H = {room:String(Math.floor(1000+Math.random()*9000)), b:0, phase:"lobby", qi:-1, paused:false, el:0, players:{}, answers:{}, qs:null, rev:null, seq:0};
     history.replaceState(null,"","?host=1"+(qs.get("broker")?"&broker="+encodeURIComponent(qs.get("broker")):""));
@@ -2578,7 +2578,7 @@ const Host = {
     c.on("message",(t,buf)=>{ let m; try{m=JSON.parse(buf.toString());}catch(e){return;} if(!m||typeof m.pid!=="string"||m.pid.length>24) return;
       if(t.endsWith("/hb")) this.onHb(m); else if(t.endsWith("/ans")) this.onAns(m); else if(t.endsWith("/leave")) this.onLeave(m); });
   },
-  save(){ LS.set("aeparty_host3",this.H); },
+  save(){ LS.set("aeparty_host4",this.H); },
   online(p){ return Date.now()-p.last < ONLINE_MS; },
   view(){
     const H=this.H, q = H.qs && H.qi>=0 ? H.qs[H.qi] : null;
@@ -2708,7 +2708,7 @@ const Host = {
     on("go",()=>{ if(!Object.keys(H.players).length && !confirm("還沒有人加入，確定要開始嗎？")) return; this.startGame(); });
     on("next",()=>this.next()); on("pause",()=>this.togglePause());
     on("again",()=>{ H.phase="lobby"; H.qi=-1; H.qs=null; H.rev=null; H.answers={}; Object.values(H.players).forEach(p=>p.score=0); this.pub(); this.render(); });
-    on("endroom",()=>{ if(!confirm("確定要關閉房間嗎？所有分數會清除。")) return; if(this.c&&this.c.connected) this.c.publish(topic(H.room,"state"),"",{qos:1,retain:true}); LS.del("aeparty_host3"); clearInterval(this.timer); setTimeout(()=>{ location.href=location.pathname; },400); });
+    on("endroom",()=>{ if(!confirm("確定要關閉房間嗎？所有分數會清除。")) return; if(this.c&&this.c.connected) this.c.publish(topic(H.room,"state"),"",{qos:1,retain:true}); LS.del("aeparty_host4"); clearInterval(this.timer); setTimeout(()=>{ location.href=location.pathname; },400); });
     document.querySelectorAll("[data-kick]").forEach(b=>b.onclick=()=>{ this.c.publish(topic(H.room,"to/"+b.dataset.kick),JSON.stringify({type:"kick"}),{qos:1}); delete H.players[b.dataset.kick]; this.pub(); this.renderPlayers(); this.bind(); });
     const d=document.getElementById("ansd"); if(d) d.ontoggle=()=>{ this._ansOpen=d.open; };
     document.querySelectorAll("[data-ans]").forEach(s=>s.onchange=()=>{ const m=loadAnswers(); m.a[+s.dataset.ans]=s.value||null; saveAnswers(m); this._ansOpen=true; this.render(); });
@@ -2834,7 +2834,7 @@ const Player = {
    HOME
    ====================================================================== */
 function home(){
-  const saved=LS.get("aeparty_host3");
+  const saved=LS.get("aeparty_host4");
   $app.innerHTML='<h1>🎉 Michelle Team 快問快答</h1><p class="sub">掃 QR code、點名字、比手速！</p>'+
     '<div class="card"><h2>我是玩家</h2><input type="tel" id="rc" inputmode="numeric" maxlength="4" placeholder="輸入 4 位數房號" style="text-align:center;font-size:26px;letter-spacing:6px"><button class="btn pink" id="jn">加入房間</button></div>'+
     '<div class="card"><h2>我是主持人</h2>'+(saved&&saved.room?'<button class="btn green" id="rs">繼續房間 '+esc(saved.room)+'</button>':'')+'<button class="btn" id="hs">我是主持人（建立房間）</button><div class="muted">主持人用電腦或平板開，畫面可以投到大螢幕。</div></div>';
@@ -2845,7 +2845,7 @@ function home(){
 (function boot(){
   const room=qs.get("room");
   if(room && /^\d{4}$/.test(room)) Player.start(room);
-  else if(qs.get("host") && LS.get("aeparty_host3")) Host.start(true);     // 主持人重新整理 → 自動回到原房間
+  else if(qs.get("host") && LS.get("aeparty_host4")) Host.start(true);     // 主持人重新整理 → 自動回到原房間
   else home();
 })();
 </script>
