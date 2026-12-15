@@ -2516,7 +2516,7 @@ function buildQuestions(){
     const isChild = (ans==="Sandy" || ans==="Rita");   // Sandy、Rita 提供的是自己小孩的照片
     out.push({t:"photo",text:isChild?"猜猜這最像誰？":"猜猜這是誰？",
       hint:isChild?"照片裡是她的小孩喔":(m.h[i]||""),img,opts,c:opts.indexOf(ans),
-      expl:isChild?("這是 "+ans+" 的小孩，最像 "+ans+"！"):(m.a[i]?"":"（測試用答案，正式答案尚未設定）")});
+      expl:isChild?("這是 "+ans+" 的小孩"):(m.a[i]?"":"（測試用答案，正式答案尚未設定）")});
   });
   WIT_QUESTIONS.forEach(w=>{
     const order = shuffle([0,1,2,3]);
